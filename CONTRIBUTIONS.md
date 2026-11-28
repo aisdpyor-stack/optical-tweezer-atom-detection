@@ -20,6 +20,6 @@ The inspected optical notebooks do not contain an explicit AI-use disclosure. Th
 
 ## Suggested application wording
 
-> Contributed to a collaborative optical-tweezer image-analysis project by extending HDF5 data preparation and implementing CNN and C4-equivariant atom-occupancy classifiers. Compared rotation robustness and parameter counts, and evaluated the CNN on an additional ambiguous-sample set.
+> Developed the data-export and neural-classification components of an optical-tweezer image-analysis project: extended Mathematica/HDF5 preparation, implemented CNN and C4-equivariant atom-occupancy classifiers, compared rotation robustness and parameter counts, and evaluated the CNN on an additional ambiguous-sample set.
 
 Use numerical claims only with the experiment conditions and limitations in [docs/RESULTS.md](docs/RESULTS.md). Academic role, course title, supervisor, and team-member names beyond those in source notes should be confirmed before adding them.

@@ -3,14 +3,16 @@
 
 A research portfolio documenting my contribution to binary atom-occupancy classification from 7×7 grayscale image patches, comparing ordinary CNN and C4-equivariant models.
 
-This is a documentation-focused personal fork of [the collaborative source repository](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic). The original authorship and Git history are retained. Code and data are linked to the original project rather than repackaged in this portfolio's current file tree.
+This is my research portfolio fork of [the original project repository](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic). It presents my work on data preparation, CNN/C4-equivariant classification, and evaluation, while retaining original authorship and Git history.
 
 ## Code and contribution evidence
+- [Curated CNN notebook](notebooks/atom_cnn.ipynb) · [Curated C4-equivariant notebook](notebooks/atom_c4_enn.ipynb).
+- [HDF5 datasets](data/) · [Mathematica preparation notebook](mathematica/tweezer_array_preparation.nb).
 - [Original CNN notebook](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/blob/869c65d145af388d592bd697a502bbb8b2388e1b/Mathematica/tweezr_array_CNN.ipynb).
 - [Original C4-equivariant notebook](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/blob/869c65d145af388d592bd697a502bbb8b2388e1b/Mathematica/tweezer_array_ENN.ipynb).
 - [Original Mathematica preparation notebook](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/blob/869c65d145af388d592bd697a502bbb8b2388e1b/Mathematica/tweezer%20array%20project%20mathmatica.nb).
 - [My contribution and original commit evidence](CONTRIBUTIONS.md).
-- [Results and limitations](docs/RESULTS.md) · [Running the original code and data provenance](docs/REPRODUCIBILITY.md).
+- [Results and limitations](docs/RESULTS.md) · [Running the code and data provenance](docs/REPRODUCIBILITY.md).
 
 ## My contribution
 - Added Mathematica notebook work and later extended the workflow to export HDF5 image/label datasets.
@@ -18,7 +20,7 @@ This is a documentation-focused personal fork of [the collaborative source repos
 - Implemented and trained ordinary CNN and C4-equivariant classifiers using the same seeded 80/20 split.
 - Evaluated unrotated images and 90°, 180°, and 270° rotations; evaluated the ordinary CNN on the additional ambiguous set.
 
-The complete Python image-processing workflow and experimental data are collaborative inputs. Uploading a file is evidence of contribution, not proof of sole authorship of every component. See [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+I carried out the data-export and classifier work described above. The broader repository also includes collaborators' work; original source links and commit evidence are retained in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 ## Recorded results
 These values are saved outputs in the original notebooks at [source commit 869c65d](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/commit/869c65d145af388d592bd697a502bbb8b2388e1b). They were not independently rerun for this portfolio.
@@ -35,7 +37,23 @@ The C4 model uses approximately **83.3% fewer trainable parameters**, but these 
 
 Labels and ambiguous samples are part of the team's existing processing workflow; independent ground-truth validation and frame-level split provenance are not established here. High accuracy on this split should not be interpreted as validated performance on a new physical experiment.
 
-## Attribution and reuse
-See the [rights and provenance review](docs/RIGHTS_AND_PROVENANCE.md) for the checks performed and a draft permission request. GitHub explicitly permits viewing and forking public repositories within its service; absence of an open-source license still leaves broader redistribution and relicensing unconfirmed.
+## Run the notebooks
+From the repository root:
+```bash
+python -m pip install -r requirements.txt
+cd notebooks
+jupyter lab
+```
+Open either notebook in a fresh kernel and run cells in order. The CNN's second cell evaluates ambiguous samples after training. See [reproducibility notes](docs/REPRODUCIBILITY.md) for environment limitations.
 
-The source repository has no explicit repository-wide license at the time of preparation. This portfolio adds documentation and links; it does not add a license or grant rights over team code/data. The current file tree intentionally contains no repackaged team code or datasets. Original fork history remains available for provenance. Confirm rights with the relevant authors before a separate code/data redistribution. e2cnn is a separate dependency developed by [QUVA-Lab/e2cnn](https://github.com/QUVA-Lab/e2cnn).
+## Repository layout
+```text
+notebooks/     Curated classifiers with cleared outputs
+data/          Existing HDF5 files, unchanged
+mathematica/   Preparation notebook from the source project
+archive/       Original classifier notebooks with saved outputs
+docs/          Results, reproduction notes, and provenance
+```
+
+## Attribution and reuse
+Publication of these existing project materials in this personal GitHub portfolio was confirmed by Yu Zhou on 28 November 2026. This is not a new repository-wide license over all inherited materials. Original attribution and history remain intact; e2cnn is developed by [QUVA-Lab/e2cnn](https://github.com/QUVA-Lab/e2cnn). See [provenance notes](docs/RIGHTS_AND_PROVENANCE.md).
