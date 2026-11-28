@@ -1,61 +1,59 @@
 # Optical-Tweezer Array Analysis and Atom Detection
 **Yu Zhou · Mathematica image analysis and PyTorch experiments · October 2026**
 
-I implemented a Mathematica workflow to analyze fluorescence images of an optical-tweezer array: background correction, site localization, ROI construction, site-intensity normalization, comparison of two readout statistics, and double-Gaussian threshold/fidelity analysis. I then constructed labeled image-patch datasets and compared ordinary and C4-equivariant CNNs.
+I built a Mathematica pipeline to analyze fluorescence images of an optical-tweezer array—covering background subtraction, site localization, ROI construction, site-intensity normalization, readout comparisons, and double-Gaussian threshold/fidelity estimation—and then generated labeled image-patch datasets to compare ordinary and C4-equivariant CNNs.
 
-The Mathematica analysis is a principal part of this project, not merely a file-export step. This portfolio fork retains the [original collaborative source](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic), authorship, and commit history.
+This repository is a personal fork of [sanjayjaja/OpticalTweezers_PythonMathematic](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic).
 
-## Start with the Mathematica analysis
-- [Full array-analysis notebook](mathematica/tweezer_array_preparation.nb) — the primary analysis, despite its earlier “preparation” filename.
-- [Detailed pipeline and source-cell evidence](docs/MATHEMATICA_PIPELINE.md).
-- [Initial single-site notebook](archive/original_notebooks/initial_single_site_analysis.nb).
-- [My contribution and dated commit evidence](CONTRIBUTIONS.md).
+## Start here
+- [Main Mathematica array-analysis notebook](mathematica/tweezer_array_preparation.nb)
+- [Detailed Mathematica pipeline](docs/MATHEMATICA_PIPELINE.md)
+- [Initial single-site notebook](archive/original_notebooks/initial_single_site_analysis.nb)
+- [Personal contributions and commit history](CONTRIBUTIONS.md)
 
-## What I implemented
-1. **Image preparation:** import 300 camera frames, reconstruct pixel matrices, average/crop the array, and estimate/subtract a background level.
-2. **Array analysis:** detect candidate centers with `MaxDetect`, remove one selected candidate, and construct 7×7 ROIs. Saved outputs show 49 selected sites.
-3. **Signal extraction:** measure integrated ROI counts and an average-image-template inner product, with site weights to compensate for spatial intensity differences; estimate loading fractions from thresholded signals.
-4. **Statistical readout:** fit two Gaussian populations plus a constant baseline using `NonlinearModelFit`, integrate model tails, and scan thresholds to estimate discrimination fidelity for both signal statistics.
-5. **Learning datasets:** use fitted means/widths to select clearer examples and an ambiguous interval; assign threshold-derived labels and construct ordinary, total, and ambiguous HDF5 datasets.
-6. **Neural comparison:** train CNN and C4-equivariant classifiers, compare parameter counts and robustness to quarter-turn rotations, and evaluate the CNN on the ambiguous set.
+## Overview of the workflow
+1. **Image preparation:** import 300 camera frames, reconstruct pixel matrices, average and crop the array region, and subtract background noise.
+2. **Array localization:** detect candidate site centers with `MaxDetect`, remove one outlier peak, and construct 7×7 ROIs across 49 array sites.
+3. **Signal extraction:** compute both integrated ROI counts and an average-image-template inner product, weighted per site to compensate for spatial intensity variation, and estimate loading fractions.
+4. **Statistical readout:** fit two Gaussian populations plus a constant baseline via `NonlinearModelFit`, integrate the overlap tails, and scan thresholds to estimate readout fidelity for both statistics.
+5. **Dataset creation:** use the fitted means and widths to separate clear examples from an ambiguous middle band, assign threshold-based labels, and build ordinary, total, and ambiguous HDF5 datasets.
+6. **Neural comparison:** train ordinary and C4-equivariant CNNs on 7×7 patches, compare parameter counts and 90°/180°/270° rotation robustness, and evaluate the CNN on the ambiguous set.
 
-See [the pipeline](docs/MATHEMATICA_PIPELINE.md) for the precise functions, cell references, and limits.
+See [MATHEMATICA_PIPELINE.md](docs/MATHEMATICA_PIPELINE.md) for the exact functions and cell references.
 
-## Recorded evidence
-These are historical notebook outputs, not newly reproduced measurements.
+## Results
+Values below come from the saved notebook outputs.
 
-| Mathematica output | Recorded value |
+| Mathematica output | Value |
 |---|---:|
 | Frames × selected sites | 300 × 49 |
 | Total 7×7 patches | 14,700 |
-| Clearer training-pool patches | 13,216 |
+| Clear training-pool patches | 13,216 |
 | Ambiguous patches | 1,484 |
-| ROI-sum model fidelity at scanned threshold 2,680 | 99.8255% |
-| Template-inner-product model fidelity at scanned threshold 235,771 | 98.8292% |
+| ROI-sum model fidelity (threshold 2,680) | 99.83% (99.8255%) |
+| Template inner-product model fidelity (threshold 235,771) | 98.83% (98.8292%) |
 
-The last two values are **Gaussian-model estimates**, not independently measured atom-identification accuracies. The template method did not yield a higher estimated fidelity in these saved outputs.
+The last two numbers are Gaussian-model fidelity estimates from the fitted distributions; in this dataset, simple integrated ROI counts gave a higher estimated fidelity than the template inner product.
 
 | Neural model | Parameters | Ordinary / rotated test accuracy |
 |---|---:|---:|
 | CNN | 9,586 | 100.00% / 100.00% |
 | C4-equivariant CNN | 1,602 | 99.92% / 99.92% |
 
-The C4 model has approximately 83.3% fewer parameters without an observed accuracy advantage. The CNN records 87.94% / 88.12% on unrotated/rotated ambiguous samples. Labels are derived from the Mathematica thresholding workflow, so these accuracies measure agreement with those labels. See [results and limitations](docs/RESULTS.md).
+The C4 model uses ~83.3% fewer parameters while achieving comparable accuracy. On the 1,484 ambiguous patches, the CNN reaches **87.94%** (unrotated) and **88.12%** (rotated). Since the patch labels come from the Mathematica thresholding pipeline, these accuracies measure agreement with those labels; see [RESULTS.md](docs/RESULTS.md) for details.
 
 ## Code and running instructions
-- [CNN notebook](notebooks/atom_cnn.ipynb) · [C4 notebook](notebooks/atom_c4_enn.ipynb) · [existing HDF5 files](data/).
-- [Mathematica setup and notebook caveats](mathematica/README.md).
-- [Python execution and reproducibility](docs/REPRODUCIBILITY.md).
+- [CNN notebook](notebooks/atom_cnn.ipynb) · [C4 notebook](notebooks/atom_c4_enn.ipynb) · [HDF5 datasets](data/)
+- [Mathematica setup notes](mathematica/README.md)
+- [Python execution and notes](docs/REPRODUCIBILITY.md)
 
 ```text
 mathematica/   Main array-analysis notebook and setup notes
 notebooks/     Curated PyTorch classifiers
-data/          Existing HDF5 files
-archive/       Original classifier outputs and initial single-site analysis
-docs/          Pipeline, results, provenance, and documentation audit
+data/          HDF5 patch datasets
+archive/       Original classifier notebooks (with saved outputs) and initial single-site notebook
+docs/          Pipeline guide, results, and setup notes
 ```
 
 ## Attribution
-The original repository also contains Python work credited in its source to Sanjay and Nico. That separate implementation, including its bootstrap/fit-check extensions, is not presented as my contribution. The e2cnn dependency is developed by [QUVA-Lab/e2cnn](https://github.com/QUVA-Lab/e2cnn). My contribution is documented through the Mathematica and classifier files in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
-
-Publication of the existing project materials in this personal GitHub portfolio was confirmed by Yu Zhou on 28 November 2026. No new repository-wide license was added. See [provenance notes](docs/RIGHTS_AND_PROVENANCE.md).
+The original collaborative repository also includes separate Python image-processing work by Sanjay and Nico (kept at the upstream source). The equivariant classifier uses [QUVA-Lab/e2cnn](https://github.com/QUVA-Lab/e2cnn). See [CONTRIBUTIONS.md](CONTRIBUTIONS.md) for details.

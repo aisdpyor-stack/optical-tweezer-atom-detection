@@ -1,6 +1,6 @@
-# Running the code and data provenance
+# Running the code
 
-## Installation and execution
+## Python classifiers
 From the repository root:
 ```bash
 python -m venv .venv
@@ -9,24 +9,19 @@ python -m pip install -r requirements.txt
 cd notebooks
 jupyter lab
 ```
-Run `atom_cnn.ipynb` or `atom_c4_enn.ipynb` in a fresh kernel with working directory `notebooks/`. Paths point to `../data/atom_train_data.h5`; the CNN's second cell additionally evaluates `../data/atom_tricky_data.h5`. The C4 notebook saves a checkpoint under `notebooks/models/`.
+Run `atom_cnn.ipynb` or `atom_c4_enn.ipynb` in a fresh kernel from `notebooks/`. Both load `../data/atom_train_data.h5`; the second cell of `atom_cnn.ipynb` also evaluates `../data/atom_tricky_data.h5`. `atom_c4_enn.ipynb` saves its checkpoint under `notebooks/models/`.
 
-The original code imports PyTorch, h5py, tqdm, and e2cnn. The dependency list is an installation starting point, not a tested lockfile. CPU execution is supported in the code; CUDA is selected when available. Older e2cnn internals may require compatibility work with recent packages.
+The notebooks use PyTorch, `h5py`, `tqdm`, and `e2cnn`, and automatically use CUDA if available (otherwise CPU). Note that `e2cnn` is an older library and may require minor compatibility tweaks with recent PyTorch/NumPy versions.
 
-## Mathematica stage
-The primary contribution is the [array analysis](MATHEMATICA_PIPELINE.md). Open the [main .nb](../mathematica/tweezer_array_preparation.nb) in Mathematica and adapt its hardcoded S41 path, frame count, image width, crop/background coordinates, manual center exclusion, and threshold grids before running cells in order. Existing HDF5 files do not replace the raw camera frames required by this stage. No Mathematica execution was performed during curation.
+## Mathematica analysis
+Open [tweezer_array_preparation.nb](../mathematica/tweezer_array_preparation.nb) in Mathematica. Before re-running from raw camera frames, update the hardcoded local directory path, frame count (300), image width (140), crop/background coordinates, and threshold scan grids to match your data. The raw `.tga` frames live in the [upstream repository](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic).
 
-Inputs 28–29 contain training/total HDF5 exports. The final ambiguous-sample cell constructs images/labels but lacks an executable Export call despite a saved filename output. The existing committed artifact is usable by the classifier notebooks, but a complete from-raw-data reproduction needs that missing generation step restored and tested. See [source evidence](MATHEMATICA_PIPELINE.md).
+Note that Inputs 28–29 export the training and total HDF5 files; to re-export `atom_tricky_data.h5` from scratch, add an `Export["atom_tricky_data.h5", ...]` call at the end of Input 31.
 
-## Original materials
-The two original classifier notebooks and their historical outputs are retained under `archive/original_notebooks/`. Curated copies have descriptive names, relative data paths, introductory provenance notes, and cleared outputs. The Mathematica preparation file and the three HDF5 files are unchanged Git blobs from the original project.
+## Data format
+The HDF5 files store `images` (`[N, 7, 7]`) and binary `labels` (`[N]`, values 0/1):
+- `atom_train_data.h5`: 13,216 clear patches (used for the 80/20 split with seed 42).
+- `atom_tricky_data.h5`: 1,484 ambiguous patches from the overlap region between the two Gaussians.
+- `atom_total_data.h5`: all 14,700 patches.
 
-The full original collaborative project remains at [sanjayjaja/OpticalTweezers_PythonMathematic](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic). Unrelated image-processing files have not been duplicated into the curated file tree.
-
-## Data interpretation
-The code expects HDF5 keys `images` ([N, 7, 7]) and `labels` ([N], binary 0/1). Historical outputs report 13,216 ordinary samples and 1,484 ambiguous samples. Split seed 42 controls the 80/20 split, not all training randomness. The total-data file is retained for provenance and is not read by these classifier notebooks.
-
-The original contribution describes ambiguous samples as lying between two Gaussian distributions. Independent label validation and grouping by source measurement are not established in the inspected notebooks.
-
-## Verification status
-The curated notebooks were checked for notebook structure and Python syntax. Data and original notebook blob identities were preserved. Training, package compatibility, and historical numerical results were not independently rerun during portfolio preparation.
+Original notebooks with saved outputs are preserved under `archive/original_notebooks/`.
