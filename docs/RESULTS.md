@@ -21,7 +21,15 @@ From [commit `869c65d`](https://github.com/sanjayjaja/OpticalTweezers_PythonMath
 | Ambiguous set, rotated (1,484 images) | 88.12% | Not run |
 | Trainable parameters | 9,586 | 1,602 |
 
-Rotated accuracy averages predictions over 90°, 180°, and 270° rotations. The C4 model matches the ordinary CNN's near-ceiling accuracy on the ordinary split with ~83.3% fewer parameters (`1 - 1602/9586`). The ambiguous-set evaluation highlights the harder boundary regime where the two signal populations overlap.
+Rotated accuracy averages predictions over 90°, 180°, and 270° rotations.
+
+Both models use matched `16 → 32 → 16` scalar channel widths across the three convolutional layers (`4 / 8 / 4` regular C4 fields for `C4AtomCNN`), so the ~83.3% parameter reduction (`9,586 → 1,602`) comes from C4 weight sharing (and bias-free `R2Conv` + `GroupPooling`) at equal channel capacity rather than shrinking layer widths.
+
+Under the shared 15-epoch training setup (`BATCH_SIZE = 50`, `LR = 1e-4`, `WEIGHT_DECAY = 1e-5`), the C4 model converges more slowly in early epochs while preserving exact quarter-turn invariance throughout training (identical unrotated and rotated accuracy at every logged epoch):
+- **CNN (unrotated / rotated):** Epoch 1 `99.81% / 99.79%` → Epoch 5 `99.96% / 99.96%` → Epoch 10 `99.92% / 99.90%` → Epoch 15 `100.00% / 100.00%`
+- **C4-ENN (unrotated / rotated):** Epoch 1 `52.42% / 52.42%` → Epoch 5 `98.00% / 98.00%` → Epoch 10 `99.89% / 99.89%` → Epoch 15 `99.92% / 99.92%`
+
+The ambiguous-set evaluation highlights the harder boundary regime where the two signal populations overlap.
 
 ## Experimental notes
 - These are single-run saved outputs; split seed 42 fixes the 80/20 patch split, while model initialization and batch shuffling are not seeded.

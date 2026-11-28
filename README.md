@@ -40,7 +40,7 @@ The last two numbers are Gaussian-model fidelity estimates from the fitted distr
 | CNN | 9,586 | 100.00% / 100.00% |
 | C4-equivariant CNN | 1,602 | 99.92% / 99.92% |
 
-The C4 model uses ~83.3% fewer parameters while achieving comparable accuracy. On the 1,484 ambiguous patches, the CNN reaches **87.94%** (unrotated) and **88.12%** (rotated). Since the patch labels come from the Mathematica thresholding pipeline, these accuracies measure agreement with those labels; see [RESULTS.md](docs/RESULTS.md) for details.
+Both networks match the same `16 → 32 → 16` scalar channel widths (`4/8/4` regular C4 fields), so the ~83.3% parameter reduction comes from C4 weight sharing and `GroupPooling` under matched channel counts rather than a smaller channel budget. Under the shared 15-epoch, `lr = 1e-4` setup, the C4 model converges more slowly early on (Epoch 1: `52.42%` vs. `99.81%`) while maintaining identical unrotated and rotated test accuracy across every epoch. On the 1,484 ambiguous patches, the CNN reaches **87.94%** (unrotated) and **88.12%** (rotated). Since patch labels come from the Mathematica thresholding pipeline, these accuracies measure agreement with those labels; see [RESULTS.md](docs/RESULTS.md) for details.
 
 ## Code and running instructions
 - [CNN notebook](notebooks/atom_cnn.ipynb) · [C4 notebook](notebooks/atom_c4_enn.ipynb) · [HDF5 datasets](data/)
