@@ -13,6 +13,11 @@ Run `atom_cnn.ipynb` or `atom_c4_enn.ipynb` in a fresh kernel with working direc
 
 The original code imports PyTorch, h5py, tqdm, and e2cnn. The dependency list is an installation starting point, not a tested lockfile. CPU execution is supported in the code; CUDA is selected when available. Older e2cnn internals may require compatibility work with recent packages.
 
+## Mathematica stage
+The primary contribution is the [array analysis](MATHEMATICA_PIPELINE.md). Open the [main .nb](../mathematica/tweezer_array_preparation.nb) in Mathematica and adapt its hardcoded S41 path, frame count, image width, crop/background coordinates, manual center exclusion, and threshold grids before running cells in order. Existing HDF5 files do not replace the raw camera frames required by this stage. No Mathematica execution was performed during curation.
+
+Inputs 28–29 contain training/total HDF5 exports. The final ambiguous-sample cell constructs images/labels but lacks an executable Export call despite a saved filename output. The existing committed artifact is usable by the classifier notebooks, but a complete from-raw-data reproduction needs that missing generation step restored and tested. See [source evidence](MATHEMATICA_PIPELINE.md).
+
 ## Original materials
 The two original classifier notebooks and their historical outputs are retained under `archive/original_notebooks/`. Curated copies have descriptive names, relative data paths, introductory provenance notes, and cleared outputs. The Mathematica preparation file and the three HDF5 files are unchanged Git blobs from the original project.
 

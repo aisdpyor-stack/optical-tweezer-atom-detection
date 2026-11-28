@@ -1,59 +1,61 @@
-# Atom Detection in Optical-Tweezer Images
-**Yu Zhou · Collaborative project · October 2026**
+# Optical-Tweezer Array Analysis and Atom Detection
+**Yu Zhou · Mathematica image analysis and PyTorch experiments · October 2026**
 
-A research portfolio documenting my contribution to binary atom-occupancy classification from 7×7 grayscale image patches, comparing ordinary CNN and C4-equivariant models.
+I implemented a Mathematica workflow to analyze fluorescence images of an optical-tweezer array: background correction, site localization, ROI construction, site-intensity normalization, comparison of two readout statistics, and double-Gaussian threshold/fidelity analysis. I then constructed labeled image-patch datasets and compared ordinary and C4-equivariant CNNs.
 
-This is my research portfolio fork of [the original project repository](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic). It presents my work on data preparation, CNN/C4-equivariant classification, and evaluation, while retaining original authorship and Git history.
+The Mathematica analysis is a principal part of this project, not merely a file-export step. This portfolio fork retains the [original collaborative source](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic), authorship, and commit history.
 
-## Code and contribution evidence
-- [Curated CNN notebook](notebooks/atom_cnn.ipynb) · [Curated C4-equivariant notebook](notebooks/atom_c4_enn.ipynb).
-- [HDF5 datasets](data/) · [Mathematica preparation notebook](mathematica/tweezer_array_preparation.nb).
-- [Original CNN notebook](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/blob/869c65d145af388d592bd697a502bbb8b2388e1b/Mathematica/tweezr_array_CNN.ipynb).
-- [Original C4-equivariant notebook](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/blob/869c65d145af388d592bd697a502bbb8b2388e1b/Mathematica/tweezer_array_ENN.ipynb).
-- [Original Mathematica preparation notebook](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/blob/869c65d145af388d592bd697a502bbb8b2388e1b/Mathematica/tweezer%20array%20project%20mathmatica.nb).
-- [My contribution and original commit evidence](CONTRIBUTIONS.md).
-- [Results and limitations](docs/RESULTS.md) · [Running the code and data provenance](docs/REPRODUCIBILITY.md).
+## Start with the Mathematica analysis
+- [Full array-analysis notebook](mathematica/tweezer_array_preparation.nb) — the primary analysis, despite its earlier “preparation” filename.
+- [Detailed pipeline and source-cell evidence](docs/MATHEMATICA_PIPELINE.md).
+- [Initial single-site notebook](archive/original_notebooks/initial_single_site_analysis.nb).
+- [My contribution and dated commit evidence](CONTRIBUTIONS.md).
 
-## My contribution
-- Added Mathematica notebook work and later extended the workflow to export HDF5 image/label datasets.
-- Exported training/total datasets and a separate set of ambiguous samples described in my commit as lying between two Gaussian distributions.
-- Implemented and trained ordinary CNN and C4-equivariant classifiers using the same seeded 80/20 split.
-- Evaluated unrotated images and 90°, 180°, and 270° rotations; evaluated the ordinary CNN on the additional ambiguous set.
+## What I implemented
+1. **Image preparation:** import 300 camera frames, reconstruct pixel matrices, average/crop the array, and estimate/subtract a background level.
+2. **Array analysis:** detect candidate centers with `MaxDetect`, remove one selected candidate, and construct 7×7 ROIs. Saved outputs show 49 selected sites.
+3. **Signal extraction:** measure integrated ROI counts and an average-image-template inner product, with site weights to compensate for spatial intensity differences; estimate loading fractions from thresholded signals.
+4. **Statistical readout:** fit two Gaussian populations plus a constant baseline using `NonlinearModelFit`, integrate model tails, and scan thresholds to estimate discrimination fidelity for both signal statistics.
+5. **Learning datasets:** use fitted means/widths to select clearer examples and an ambiguous interval; assign threshold-derived labels and construct ordinary, total, and ambiguous HDF5 datasets.
+6. **Neural comparison:** train CNN and C4-equivariant classifiers, compare parameter counts and robustness to quarter-turn rotations, and evaluate the CNN on the ambiguous set.
 
-I carried out the data-export and classifier work described above. The broader repository also includes collaborators' work; original source links and commit evidence are retained in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+See [the pipeline](docs/MATHEMATICA_PIPELINE.md) for the precise functions, cell references, and limits.
 
-## Recorded results
-These values are saved outputs in the original notebooks at [source commit 869c65d](https://github.com/sanjayjaja/OpticalTweezers_PythonMathematic/commit/869c65d145af388d592bd697a502bbb8b2388e1b). They were not independently rerun for this portfolio.
+## Recorded evidence
+These are historical notebook outputs, not newly reproduced measurements.
 
-| Model | Parameters | Ordinary test accuracy | Rotated test accuracy |
-|---|---:|---:|---:|
-| CNN | 9,586 | 100.00% | 100.00% |
-| C4-equivariant CNN | 1,602 | 99.92% | 99.92% |
+| Mathematica output | Recorded value |
+|---|---:|
+| Frames × selected sites | 300 × 49 |
+| Total 7×7 patches | 14,700 |
+| Clearer training-pool patches | 13,216 |
+| Ambiguous patches | 1,484 |
+| ROI-sum model fidelity at scanned threshold 2,680 | 99.8255% |
+| Template-inner-product model fidelity at scanned threshold 235,771 | 98.8292% |
 
-The C4 model uses approximately **83.3% fewer trainable parameters**, but these runs do not establish an accuracy advantage. The ordinary CNN's ambiguous-set accuracies were **87.94%** unrotated and **88.12%** rotated on 1,484 samples. No corresponding ambiguous-set C4 result was found in the saved notebook.
+The last two values are **Gaussian-model estimates**, not independently measured atom-identification accuracies. The template method did not yield a higher estimated fidelity in these saved outputs.
 
-## Experimental setup
-13,216 samples from `atom_train_data.h5` are split into 10,572 training and 2,644 evaluation samples with split seed 42. Both models use Adam, 15 epochs, batch size 50, learning rate 1e-4, and weight decay 1e-5. Labels are binary (0/1).
+| Neural model | Parameters | Ordinary / rotated test accuracy |
+|---|---:|---:|
+| CNN | 9,586 | 100.00% / 100.00% |
+| C4-equivariant CNN | 1,602 | 99.92% / 99.92% |
 
-Labels and ambiguous samples are part of the team's existing processing workflow; independent ground-truth validation and frame-level split provenance are not established here. High accuracy on this split should not be interpreted as validated performance on a new physical experiment.
+The C4 model has approximately 83.3% fewer parameters without an observed accuracy advantage. The CNN records 87.94% / 88.12% on unrotated/rotated ambiguous samples. Labels are derived from the Mathematica thresholding workflow, so these accuracies measure agreement with those labels. See [results and limitations](docs/RESULTS.md).
 
-## Run the notebooks
-From the repository root:
-```bash
-python -m pip install -r requirements.txt
-cd notebooks
-jupyter lab
-```
-Open either notebook in a fresh kernel and run cells in order. The CNN's second cell evaluates ambiguous samples after training. See [reproducibility notes](docs/REPRODUCIBILITY.md) for environment limitations.
+## Code and running instructions
+- [CNN notebook](notebooks/atom_cnn.ipynb) · [C4 notebook](notebooks/atom_c4_enn.ipynb) · [existing HDF5 files](data/).
+- [Mathematica setup and notebook caveats](mathematica/README.md).
+- [Python execution and reproducibility](docs/REPRODUCIBILITY.md).
 
-## Repository layout
 ```text
-notebooks/     Curated classifiers with cleared outputs
-data/          Existing HDF5 files, unchanged
-mathematica/   Preparation notebook from the source project
-archive/       Original classifier notebooks with saved outputs
-docs/          Results, reproduction notes, and provenance
+mathematica/   Main array-analysis notebook and setup notes
+notebooks/     Curated PyTorch classifiers
+data/          Existing HDF5 files
+archive/       Original classifier outputs and initial single-site analysis
+docs/          Pipeline, results, provenance, and documentation audit
 ```
 
-## Attribution and reuse
-Publication of these existing project materials in this personal GitHub portfolio was confirmed by Yu Zhou on 28 November 2026. This is not a new repository-wide license over all inherited materials. Original attribution and history remain intact; e2cnn is developed by [QUVA-Lab/e2cnn](https://github.com/QUVA-Lab/e2cnn). See [provenance notes](docs/RIGHTS_AND_PROVENANCE.md).
+## Attribution
+The original repository also contains Python work credited in its source to Sanjay and Nico. That separate implementation, including its bootstrap/fit-check extensions, is not presented as my contribution. The e2cnn dependency is developed by [QUVA-Lab/e2cnn](https://github.com/QUVA-Lab/e2cnn). My contribution is documented through the Mathematica and classifier files in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+
+Publication of the existing project materials in this personal GitHub portfolio was confirmed by Yu Zhou on 28 November 2026. No new repository-wide license was added. See [provenance notes](docs/RIGHTS_AND_PROVENANCE.md).
