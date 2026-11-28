@@ -36,4 +36,6 @@ The C4 model uses approximately **83.3% fewer trainable parameters**, but these 
 Labels and ambiguous samples are part of the team's existing processing workflow; independent ground-truth validation and frame-level split provenance are not established here. High accuracy on this split should not be interpreted as validated performance on a new physical experiment.
 
 ## Attribution and reuse
+See the [rights and provenance review](docs/RIGHTS_AND_PROVENANCE.md) for the checks performed and a draft permission request. GitHub explicitly permits viewing and forking public repositories within its service; absence of an open-source license still leaves broader redistribution and relicensing unconfirmed.
+
 The source repository has no explicit repository-wide license at the time of preparation. This portfolio adds documentation and links; it does not add a license or grant rights over team code/data. The current file tree intentionally contains no repackaged team code or datasets. Original fork history remains available for provenance. Confirm rights with the relevant authors before a separate code/data redistribution. e2cnn is a separate dependency developed by [QUVA-Lab/e2cnn](https://github.com/QUVA-Lab/e2cnn).
